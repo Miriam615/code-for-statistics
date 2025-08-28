@@ -1,0 +1,36 @@
+#variables
+PROJ = "M1"
+doc = "screening_experiment2_results new.csv"
+
+import os
+import pandas as pd
+import scipy
+
+#dirs
+cwd = os.getcwd()
+print(cwd)
+cwd = cwd.replace("\\", "/")
+projdir = cwd + '/projects' + PROJ + '/'
+resultsdir = projdir + 'xyplot/' #change'' for different method
+
+#make work floders
+folds = [projdir, resultsdir]
+for fold in folds:
+    if not os.path.exists(fold):
+        os.makedirs(fold)
+        
+#data
+fil = projdir + doc
+df = pd.read_csv(fil, sep=',')
+print(df.columns)
+df.columns = df.columns.str.strip()
+
+data=df['Response']
+from scipy.stats import shapiro
+(stat, p_val) = shapiro(data)
+print(f'Statistic: {stat}, p-value: {p_val}')
+alpha = 0.05
+if p_val > alpha:
+    print('the data is normally distributed (fail to reject H0)')
+else:
+    print('The data is not normally distributed (reject H0)')

@@ -1,0 +1,41 @@
+#variables
+PROJ = "M1"
+doc = "leverage.csv"
+
+import numpy as np
+import os
+import pandas as pd
+
+#dirs
+cwd = os.getcwd()
+print(cwd)
+cwd = cwd.replace("\\", "/")
+projdir = cwd + '/projects' + PROJ + '/'
+resultsdir = projdir + 'leverage/' #change'' for different method
+
+#data
+fil = projdir + doc
+df = pd.read_csv(fil,sep='\t')
+
+#put column in original 
+catdata = df[['Original']].to_numpy()
+a = [1]*len(catdata)
+D= np.column_stack([a,catdata])
+# Calculate the hat matrix H
+D_transpose = D.T  # Transpose of D
+H = D @ np.linalg.inv(D_transpose @ D) @ D_transpose  # Hat matrix formula
+print (H)
+leverage = np.diagonal(H)
+
+# Save leverage values to a CSV
+leverage_df = pd.DataFrame(leverage, columns=['Leverage'])
+leverage_df.to_csv(resultsdir + 'leverage_results.csv', index=False)
+
+import matplotlib.pyplot as plt
+plt.plot(df['Original'], leverage, 'o-',label='Original')
+plt.xlabel('Levels of original')
+plt.ylabel('leverage')
+plt.legend(loc = 'upper left', fontsize = 20)
+plt.title('levreage plot')
+plt.show()
+
